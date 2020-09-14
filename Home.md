@@ -240,4 +240,114 @@ Welcome to the algorithm wiki!
     `}`
 `};`
 
-# 
+# 柱状矩形
+时间复杂度：O(N),空间复杂度：O(N)
+`class Solution {`
+`public:`
+    `int largestRectangleArea(vector<int>& heights) {`
+        `stack<int>s;`
+        `int left[heights.size()],right[heights.size()];`
+        `for(int i=0;i<heights.size();i++){`
+            `while(!s.empty()&& heights[s.top()]>=heights[i]){`
+                `s.pop();`
+            `}`
+            `left[i]=s.empty()?-1:s.top();`
+            `s.push(i);`
+        `}`
+        `// stack<int> ().swap(s);`
+        `s=stack<int>();`
+        `for(int i=heights.size()-1;i>=0;i--){`
+            `while(!s.empty()&&heights[s.top()]>=heights[i]){`
+                `s.pop();`
+            `}`
+            `right[i]=s.empty()? heights.size():s.top();`
+            `s.push(i);`
+        `}`
+        `int res=0;`
+        `for(int i=0;i<heights.size();i++){`
+            `res=max(res,heights[i]*(right[i]-left[i]-1));`
+        `}`
+        `return res;`
+    `}`
+    
+`};`
+
+单调栈+常数优化
+
+`class Solution {`
+`public:`
+    `int largestRectangleArea(vector<int>& heights) {`
+        `stack<int>s;`
+        `int n=heights.size();`
+        `// int left[heights.size()],right[heights.size()];`
+        `vector<int> left(n),right(n,n);`
+        `for(int i=0;i<heights.size();i++){`
+            `while(!s.empty()&& heights[s.top()]>=heights[i]){`
+                `right[s.top()]=i;`
+                `s.pop();`
+            `}`
+            `left[i]=s.empty()?-1:s.top();`
+            `s.push(i);`
+        `}`
+        `int res=0;`
+        `for(int i=0;i<heights.size();i++){`
+            `res=max(res,heights[i]*(right[i]-left[i]-1));`
+        `}`
+        `return res;`
+    `}`
+    
+`};`
+
+# 克隆图 
+DFS  
+`class Solution {`
+`public:`
+    `Node* cloneGraph(Node* node) {`
+        `map<Node*,Node*> lookup;`
+        `return dfs(node,lookup);`
+    `}`
+    `Node* dfs(Node* node,map<Node*,Node*> &lookup){`
+        `if(node==NULL){`
+            `return NULL;`
+        `}`
+       
+        `if(lookup.find(node)!=lookup.end()){`
+           `return lookup[node];`
+        `}`
+        `Node* clone=new Node(node->val);`
+        
+        `lookup[node]=clone;`
+        `for(Node* no:node->neighbors){`
+            `clone->neighbors.push_back( dfs(no,lookup));`
+        `}`
+        `return clone;`
+    `}`
+`};`
+
+BFS
+`class Solution {`
+`public:`
+    `Node* cloneGraph(Node* node) {`
+        `if(node==NULL){`
+            `return node;`
+        `}`
+        `map<Node*,Node*> lookup;`
+        `queue<Node*> q;`
+        `q.push(node);`
+        `Node* clone=new Node(node->val);`
+        `lookup[node]=clone;`
+        `while(!q.empty()){`
+            `Node* front=q.front();`
+            `q.pop();`
+            `for(Node* no:front->neighbors){`
+                `if(lookup.find(no)==lookup.end()){`
+                    `lookup[no]=new Node(no->val);`
+                    `q.push(no);`
+                `}`
+                `lookup[front]->neighbors.push_back(lookup[no]);`
+            `}`
+        `}`
+        `return clone;`
+    `}`
+    
+`};`
